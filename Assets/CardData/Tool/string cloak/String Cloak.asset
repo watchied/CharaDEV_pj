@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c2bfbdf3c911af42a42d3496abddfcf, type: 3}
+  m_Name: String Cloak
+  m_EditorClassIdentifier: Assembly-CSharp::SinuousProductions.ToolCard
+  cardName: Sring Cloak
+  description: 
+  cardImage: {fileID: 0}
+  CardFaction: 1
+  cardTypes: 3
+  requiredToolMaterials: 4
+  grantedSkills:
+  - skillName: vanish
+    requiredDiceRoll: 0
+    sanityCost: 3
+    damageEffect: 0
+    headshot: 0
+    effectDescription: gain invisible if previous opponent turn you wayfarer not
+      take damage gain ambush.
+  - skillName: dodge
+    requiredDiceRoll: 2
+    sanityCost: 2
+    damageEffect: 4
+    headshot: 1
+    effectDescription: during damage step escaped the battle then if equipped Viper's
+      Swift Blade attack back inflict poison(2) and destroy this tool.
+  bonusDamage: 0
+  bonusHP: 5
+  bonusShield: 1

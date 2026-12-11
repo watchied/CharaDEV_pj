@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c2bfbdf3c911af42a42d3496abddfcf, type: 3}
+  m_Name: Underarm Arbalest
+  m_EditorClassIdentifier: Assembly-CSharp::SinuousProductions.ToolCard
+  cardName: Underarm Arbalest
+  description: 
+  cardImage: {fileID: 0}
+  CardFaction: 1
+  cardTypes: 3
+  requiredToolMaterials: 4
+  grantedSkills:
+  - skillName: sneaky multishot
+    requiredDiceRoll: 3
+    sanityCost: 2
+    damageEffect: 1
+    headshot: 1
+    effectDescription: 'can use multiple time during invisible or ambush state. this
+      attack skill not dispel invisible and ambush state. head shot. '
+  bonusDamage: 1
+  bonusHP: 0
+  bonusShield: 0
