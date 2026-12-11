@@ -12,26 +12,48 @@ namespace SinuousProductions
         [SerializeField] private float cardSpacing = 140f;
         [SerializeField] private float edgeDrop = 24f;
         public List<GameObject> cardsInHand = new List<GameObject>(); // //Hold a list of the card objects in our hand
+        [Header("Deck")]
+        [SerializeField] private List<Card> startingDeck = new List<Card>();
+        [SerializeField, Min(0)] private int startingHandSize = 5;
 
-        void Start()
+        private readonly Queue<Card> drawPile = new Queue<Card>();
+        private void Start()
         {
-            AddCardToHand();
-            AddCardToHand();
-            AddCardToHand();
-            AddCardToHand();
-            AddCardToHand();
+            foreach (Card card in startingDeck)
+            {
+                if (card != null)
+                    drawPile.Enqueue(card);
+            }
+
+            int cardsToDeal = Mathf.Min(startingHandSize, drawPile.Count);
+
+            for (int i = 0; i < cardsToDeal; i++)
+                AddCardToHand();
         }
 
         public void AddCardToHand()
         {
-            // //Instantiate the card
-            GameObject newCard = Instantiate(cardPrefab, handTransform.position, Quaternion.identity, handTransform);
+            if (drawPile.Count == 0)
+            {
+                Debug.Log("deck out");
+                return;
+            }
+
+            GameObject newCard = Instantiate(
+                cardPrefab, handTransform.position, Quaternion.identity, handTransform
+            );
+
+            Card drawnCard = drawPile.Dequeue();
+            newCard.GetComponent<CardDisplay>().cardData = drawnCard;
+
             newCard.transform.localScale *= 0.7f;
             newCard.AddComponent<HandCardHover>();
             newCard.AddComponent<HandCardDrag>().Init(this);
-            cardsInHand.Add(newCard);
 
+            cardsInHand.Add(newCard);
             UpdateHandVisuals();
+
+            Debug.Log($"draw {drawnCard.cardName} | Remaining: {drawPile.Count} cards");
         }
         private void UpdateHandVisuals()
         {
