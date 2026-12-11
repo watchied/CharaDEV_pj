@@ -61,6 +61,30 @@ namespace SinuousProductions
             transform.SetParent(anchor, false);
             transform.localPosition = Vector3.zero;
             transform.localRotation = Quaternion.identity;
+            // CardAnchor เป็นลูกของ Image ที่กำหนดขนาดช่อง
+            RectTransform slot = anchor.parent as RectTransform;
+            Canvas cardCanvas = GetComponentInChildren<Canvas>();
+
+            if (slot != null && cardCanvas != null)
+            {
+                RectTransform face = (RectTransform)cardCanvas.transform;
+                Vector2 cardSize = face.rect.size;
+                Vector2 slotSize = slot.rect.size;
+
+                if (cardSize.x > 0f && cardSize.y > 0f)
+                {
+                    transform.localScale = new Vector3(
+                        slotSize.x / (cardSize.x * anchor.localScale.x),
+                        slotSize.y / (cardSize.y * anchor.localScale.y),
+                        1f
+                    );
+
+                    // จัดกึ่งกลางภาพการ์ดให้ตรงกับกึ่งกลางช่อง แม้ Pivot อยู่มุมซ้ายล่าง
+                    Vector3 slotCenter = slot.TransformPoint(slot.rect.center);
+                    Vector3 cardCenter = face.TransformPoint(face.rect.center);
+                    transform.position += slotCenter - cardCenter;
+                }
+            }
             group.blocksRaycasts = true;
             enabled = false;
             return true;
