@@ -9,6 +9,8 @@ namespace SinuousProductions
         public GameObject cardPrefab; // //Assign card prefab in inspector
         public Transform handTransform; // //Root of the hand position
         public float fanSpread = 5f;
+        [SerializeField] private float cardSpacing = 140f;
+        [SerializeField] private float edgeDrop = 24f;
         public List<GameObject> cardsInHand = new List<GameObject>(); // //Hold a list of the card objects in our hand
 
         void Start()
@@ -24,22 +26,38 @@ namespace SinuousProductions
         {
             // //Instantiate the card
             GameObject newCard = Instantiate(cardPrefab, handTransform.position, Quaternion.identity, handTransform);
+            newCard.transform.localScale *= 0.7f;
+            newCard.AddComponent<HandCardHover>();
+            newCard.AddComponent<HandCardDrag>().Init(this);
             cardsInHand.Add(newCard);
 
             UpdateHandVisuals();
         }
         private void UpdateHandVisuals()
         {
-            int cardCount = cardsInHand.Count;
-            for (int i = 0; i < cardCount; i++)
-            {
-                // 🌟 บรรทัดที่ต้องเพิ่ม: บังคับให้การ์ดวิ่งกลับมาอยู่ตรงจุด handTransform เป๊ะๆ ไม่ให้มีค่า Offset ค้าง
-                cardsInHand[i].transform.localPosition = Vector3.zero;
+            int count = cardsInHand.Count;
+            float middle = (count - 1) * 0.5f;
 
-                // คำนวณองศาหมุนพัดตามปกติ
-                float rotationAngle = (fanSpread * (i - (cardCount - 1) / 2f));
-                cardsInHand[i].transform.localRotation = Quaternion.Euler(0f, 0f, rotationAngle);
+            for (int i = 0; i < count; i++)
+            {
+                float offset = i - middle;
+                float distanceFromCenter = middle > 0f ? offset / middle : 0f;
+
+                float x = offset * cardSpacing;
+                float y = -edgeDrop * distanceFromCenter * distanceFromCenter;
+                float angle = -offset * fanSpread;
+
+                Transform card = cardsInHand[i].transform;
+                card.localPosition = new Vector3(x, y, 0f);
+                card.localRotation = Quaternion.Euler(0f, 0f, angle);
             }
+        }
+        public bool RemoveCardFromHand(GameObject card)
+        {
+            if (!cardsInHand.Remove(card)) return false;
+
+            UpdateHandVisuals();
+            return true;
         }
     }
 }
