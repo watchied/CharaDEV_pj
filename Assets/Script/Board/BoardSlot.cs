@@ -4,16 +4,22 @@ using UnityEngine.EventSystems;
 namespace SinuousProductions
 {
     public enum SlotType { Troop, Tool, Event }
+    public enum SlotOwner { Player, Opponent }
 
     public class BoardSlot : MonoBehaviour, IDropHandler
     {
         [SerializeField] private SlotType accepts;
+        [SerializeField] private SlotOwner owner = SlotOwner.Player;
         [SerializeField] private Transform cardAnchor;
 
         private CardDisplay occupant;
+        private TurnManager turnManager;
+        
 
         public void OnDrop(PointerEventData eventData)
         {
+            if (turnManager == null || !turnManager.IsPlayerTurn) return;
+            if (owner != SlotOwner.Player) return;
             if (occupant != null || cardAnchor == null) return;
 
             GameObject dragged = eventData.pointerDrag;
@@ -34,6 +40,7 @@ namespace SinuousProductions
         }
         private void Awake()
         {
+            turnManager = FindFirstObjectByType<TurnManager>();
             if (cardAnchor != null) return;
 
             // ใช้ CardAnchor เดิม ถ้าสร้างไว้ใต้ Image แล้ว

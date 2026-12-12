@@ -17,6 +17,7 @@ namespace SinuousProductions
         [SerializeField, Min(0)] private int startingHandSize = 5;
 
         private readonly Queue<Card> drawPile = new Queue<Card>();
+        public bool HasCardsToDraw => drawPile.Count > 0;
         private void Start()
         {
             foreach (Card card in startingDeck)
