@@ -93,7 +93,6 @@ namespace SinuousProductions
 
             SetFactionIcon(cardData.CardFaction);
 
-            // 🛠️ เรียกฟังก์ชันเคลียร์สถานะ UI ก่อนเริ่มเปิดตามประเภท เพื่อกันกรอบและการ์ดแสดงซ้อนกัน
             ResetAllUIElements();
 
             // 🛠️ เช็คจากพารามิเตอร์ 'newData' หรือแคสต์ข้อมูลจาก 'cardData' ที่ถูกแก้คลาสแล้ว

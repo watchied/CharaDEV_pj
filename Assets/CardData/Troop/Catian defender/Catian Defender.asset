@@ -18,5 +18,9 @@ MonoBehaviour:
   CardFaction: 1
   cardTypes: 0
   baseCost: 2
-  baseDamage: 2
+  baseDamage: 1
+  attackMode: 0
+  diceCount: 1
+  damageDie: 3
   baseMaxHP: 2
+  attackRange: 1
