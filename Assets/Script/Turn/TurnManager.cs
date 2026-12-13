@@ -19,7 +19,11 @@ namespace SinuousProductions
         [SerializeField] private Image sideBackground;
         [SerializeField] private Color playerColor = new Color32(30, 110, 190, 255);
         [SerializeField] private Color opponentColor = new Color32(190, 50, 60, 255);
+        [Header("Game Over")]
+        [SerializeField] private GameObject gameOverPanel;
+        [SerializeField] private TMP_Text resultText;
 
+        public bool IsGameOver { get; private set; }
         private Coroutine bannerTimer;
         private bool hasDrawnThisTurn;
         [SerializeField] private WayfarerRuntime enemyWayfarer;
@@ -129,6 +133,9 @@ namespace SinuousProductions
 
         public void BeginAim(BoardSlot source, PointerEventData e)
         {
+            Debug.Log($"[Aim] card={source.Troop?.cardName}, owner={source.Owner}, " +
+             $"playerTurn={IsPlayerTurn}, ready={Ready(source)}, busy={attackerSlot != null}");
+
             if (attackerSlot != null || !Ready(source)) return;
             attackerSlot = source;
             attacker = source.Occupant;
@@ -164,6 +171,8 @@ namespace SinuousProductions
                 {
                     usedAttackers.Add(attacker);
                     enemyWayfarer.TakeDamage(damage);
+                    if (enemyWayfarer.currentHP <= 0)
+                        FinishGame(true);
                 }
             }
             CancelAim();
@@ -179,6 +188,24 @@ namespace SinuousProductions
         private void OnApplicationFocus(bool focused)
         {
             if (!focused) CancelAim();
+        }
+        private void FinishGame(bool playerWon)
+        {
+            if (IsGameOver) return;
+
+            IsGameOver = true;
+            CancelAim();
+
+            if (bannerTimer != null)
+            {
+                StopCoroutine(bannerTimer);
+                bannerTimer = null;
+            }
+
+            turnBanner.SetActive(false);
+            resultText.text = playerWon ? "Victory!" : "Defeat";
+            gameOverPanel.SetActive(true);
+            gameOverPanel.transform.SetAsLastSibling();
         }
     }
 }

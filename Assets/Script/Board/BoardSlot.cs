@@ -32,7 +32,8 @@ namespace SinuousProductions
 
         public void OnDrop(PointerEventData eventData)
         {
-            if (turnManager == null || !turnManager.IsPlayerTurn) return;
+            if (turnManager == null || turnManager.IsGameOver || !turnManager.IsPlayerTurn)
+                return;
             if (owner != SlotOwner.Player) return;
             if (occupant != null || cardAnchor == null) return;
 
