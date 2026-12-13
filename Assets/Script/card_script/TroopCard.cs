@@ -10,6 +10,6 @@ namespace SinuousProductions
         [Header("stats")]
         public int baseDamage;
         public int baseMaxHP;
-      // พลังโจมตีที่เพิ่มให้ Warlord ตอนสวมใส่
+        [Range(1, 5)] public int attackRange = 1;
     }
 }

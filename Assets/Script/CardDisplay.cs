@@ -42,6 +42,34 @@ namespace SinuousProductions
         public GameObject mirkthingIcon;
         public GameObject naturalIcon;
 
+        private Image attackGlow;
+
+        public void ShowAttackGlow(bool visible)
+        {
+            if (attackGlow == null)
+            {
+                if (!visible) return;
+                RectTransform face = (RectTransform)GetComponentInChildren<Canvas>().transform;
+                var glowObject = new GameObject("Attack Glow", typeof(RectTransform), typeof(Image));
+                attackGlow = glowObject.GetComponent<Image>();
+                attackGlow.raycastTarget = false;
+                attackGlow.color = new Color32(45, 201, 255, 220);
+                RectTransform glow = attackGlow.rectTransform;
+                glow.SetParent(face, false);
+                glow.SetAsFirstSibling();
+                glow.anchorMin = Vector2.zero;
+                glow.anchorMax = Vector2.one;
+                float border = face.rect.width * 0.035f;
+                glow.offsetMin = -Vector2.one * border;
+                glow.offsetMax = Vector2.one * border;
+                var halo = glowObject.AddComponent<Outline>();
+                halo.effectColor = new Color32(30, 165, 255, 78);
+                halo.effectDistance = Vector2.one * border;
+            }
+
+            if (attackGlow.enabled != visible) attackGlow.enabled = visible;
+        }
+
         private void Start()
         {
             if (cardData != null)

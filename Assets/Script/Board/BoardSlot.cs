@@ -6,7 +6,7 @@ namespace SinuousProductions
     public enum SlotType { Troop, Tool, Event }
     public enum SlotOwner { Player, Opponent }
 
-    public class BoardSlot : MonoBehaviour, IDropHandler
+    public class BoardSlot : MonoBehaviour, IDropHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         [SerializeField] private SlotType accepts;
         [SerializeField] private SlotOwner owner = SlotOwner.Player;
@@ -14,7 +14,21 @@ namespace SinuousProductions
 
         private CardDisplay occupant;
         private TurnManager turnManager;
-        
+        public void OnBeginDrag(PointerEventData e)
+        {
+            if (e.button == PointerEventData.InputButton.Left && turnManager != null)
+                turnManager.BeginAim(this, e);
+        }
+
+        public void OnDrag(PointerEventData e)
+        {
+            if (turnManager != null) turnManager.MoveAim(this, e);
+        }
+
+        public void OnEndDrag(PointerEventData e)
+        {
+            if (turnManager != null) turnManager.ReleaseAim(this, e);
+        }
 
         public void OnDrop(PointerEventData eventData)
         {
@@ -36,7 +50,7 @@ namespace SinuousProductions
             };
 
             if (matches && drag.TryPlace(cardAnchor))
-                occupant = display;
+                SetOccupant(display);
         }
         private void Awake()
         {
@@ -59,6 +73,58 @@ namespace SinuousProductions
             anchor.anchoredPosition = Vector2.zero;
 
             cardAnchor = anchor;
+        }
+        [SerializeField, Range(1, 5)] private int column = 1;
+
+        public SlotOwner Owner => owner;
+        public CardDisplay Occupant => occupant;
+        public TroopCard Troop => occupant != null ? occupant.cardData as TroopCard : null;
+
+        public bool CanAttack(BoardSlot target)
+        {
+            if (target == null || Troop == null || target.Troop == null)
+                return false;
+
+            if (accepts != SlotType.Troop || target.accepts != SlotType.Troop)
+                return false;
+
+            if (owner == target.owner)
+                return false;
+
+            int columnDistance = Mathf.Abs(column - target.column);
+            return columnDistance < Troop.attackRange;
+        }
+        private int currentTroopHP;
+
+        private void SetOccupant(CardDisplay card)
+        {
+            occupant = card;
+
+            if (Troop != null)
+                currentTroopHP = Troop.baseMaxHP;
+        }
+
+        private void Start()
+        {
+            // รองรับการ์ดศัตรูที่วางใต้ CardAnchor ไว้ก่อนกด Play
+            if (occupant == null && cardAnchor != null)
+                SetOccupant(cardAnchor.GetComponentInChildren<CardDisplay>());
+        }
+
+        public void TakeTroopDamage(int amount)
+        {
+            if (Troop == null || amount <= 0) return;
+
+            currentTroopHP = Mathf.Max(0, currentTroopHP - amount);
+
+            if (occupant.hpText != null)
+                occupant.hpText.text = currentTroopHP.ToString();
+
+            if (currentTroopHP == 0)
+            {
+                Destroy(occupant.gameObject);
+                occupant = null;
+            }
         }
     }
 }

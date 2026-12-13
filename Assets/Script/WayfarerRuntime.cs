@@ -10,17 +10,17 @@ namespace SinuousProductions
         [Header("Current Runtime Stats (ค่าปัจจุบันในเกม)")]
         public int currentHP;
         public int currentMaxHP;
-        public int currentDamage; 
+        public int currentDamage;
         public int currentSanity;
         public int currentMaxSanity;
-        
+
         [Header("Current Resources")]
         public int currentFoodIngredients;
         public int currentToolMaterials;
 
         [Header("Equipment Slots")]
-        public int maxToolSlots = 2; 
-        public List<ToolCard> equippedTools = new List<ToolCard>(); 
+        public int maxToolSlots = 2;
+        public List<ToolCard> equippedTools = new List<ToolCard>();
 
         [Header("Current Active Skills")]
         [Tooltip("สกิลทั้งหมดที่กดใช้ได้ในเทิร์นนี้ (รวมร่างปัจจุบัน + จากอุปกรณ์)")]
@@ -39,19 +39,19 @@ namespace SinuousProductions
         public void Initialize(WayfarerCard data)
         {
             cardData = data;
-            
+
             // ตั้งค่าสเตตัสรันไทม์เริ่มต้น
             currentMaxHP = data.baseMaxHP;
             currentHP = currentMaxHP;
             currentMaxSanity = data.baseMaxSanity;
             currentSanity = currentMaxSanity;
-            
+
             // ดึงทรัพยากรเริ่มต้นมาใช้
             currentFoodIngredients = data.startingFoodIngredients;
             currentToolMaterials = data.startingToolMaterials;
-            
+
             equippedTools.Clear();
-            RefreshWayfarerState(); 
+            RefreshWayfarerState();
         }
 
         /// <summary>
@@ -83,12 +83,24 @@ namespace SinuousProductions
             // 4. คำนวณบัฟเพิ่มดาเมจ และ แอดสกิลพิเศษจากการ์ด Tool
             foreach (ToolCard tool in equippedTools)
             {
-                calculatedDamage += tool.bonusDamage; 
-                activeSkills.AddRange(tool.grantedSkills);  
+                calculatedDamage += tool.bonusDamage;
+                activeSkills.AddRange(tool.grantedSkills);
             }
 
-            currentDamage = calculatedDamage; 
+            currentDamage = calculatedDamage;
             Debug.Log($"[Wayfarer] {cardData.cardName} อัปเดตสถานะ: ATK={currentDamage}, HP={currentHP}/{currentMaxHP}, สกิลพร้อมใช้={activeSkills.Count} ท่า");
+        }
+        public void TakeDamage(int amount)
+        {
+            if (amount <= 0 || currentHP <= 0) return;
+
+            currentHP = Mathf.Max(0, currentHP - amount);
+
+            CardDisplay display = GetComponent<CardDisplay>();
+            if (display != null && display.hpText != null)
+                display.hpText.text = currentHP.ToString();
+
+            Debug.Log($"{cardData.cardName} HP: {currentHP}/{currentMaxHP}");
         }
 
         public bool EquipTool(ToolCard newTool)
@@ -113,6 +125,7 @@ namespace SinuousProductions
             }
         }
 
+
         public void Evolve()
         {
             int nextStageIndex = currentStageIndex + 1;
@@ -121,7 +134,7 @@ namespace SinuousProductions
             {
                 currentStageIndex = nextStageIndex;
                 EvolutionStage stageData = cardData.evolutionStages[currentStageIndex];
-                
+
                 // อัปเกรดเลือดสูงสุดและพลังซานิตี้สูงสุดตามร่างใหม่
                 currentMaxHP += stageData.bonusMaxHP;
                 currentHP += stageData.bonusMaxHP; // ฟื้นเลือดตามส่วนต่างที่เพิ่มขึ้น

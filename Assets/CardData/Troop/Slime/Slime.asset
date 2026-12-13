@@ -18,5 +18,6 @@ MonoBehaviour:
   CardFaction: 3
   cardTypes: 0
   baseCost: 1
-  baseDamage: 0
-  baseMaxHP: 0
+  baseDamage: 2
+  baseMaxHP: 4
+  attackRange: 1

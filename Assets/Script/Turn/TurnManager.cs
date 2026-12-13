@@ -1,8 +1,11 @@
 using TMPro;
+using UnityEngine.EventSystems;
 using UnityEngine;
 using System.Collections;
 using UnityEngine.UI;
+using System.Collections.Generic;
 namespace SinuousProductions
+
 
 {
     public class TurnManager : MonoBehaviour
@@ -19,11 +22,20 @@ namespace SinuousProductions
 
         private Coroutine bannerTimer;
         private bool hasDrawnThisTurn;
+        [SerializeField] private WayfarerRuntime enemyWayfarer;
 
+        private BoardSlot[] slots;
+        private AttackArrow arrow;
+        private int aimPointer;
+        private CardDisplay attacker;
+        private BoardSlot attackerSlot;
+        private readonly HashSet<CardDisplay> usedAttackers = new HashSet<CardDisplay>();
         public bool IsPlayerTurn { get; private set; } = true;
 
         private void Start()
         {
+            slots = FindObjectsByType<BoardSlot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            arrow = AttackArrow.Create(turnText.canvas.rootCanvas);
             UpdateTurnAppearance();
             turnBanner.SetActive(false);
         }
@@ -31,6 +43,9 @@ namespace SinuousProductions
         public void EndTurn()
         {
             IsPlayerTurn = !IsPlayerTurn;
+            CancelAim();
+            usedAttackers.Clear();
+
 
             if (IsPlayerTurn)
                 hasDrawnThisTurn = false;
@@ -42,6 +57,7 @@ namespace SinuousProductions
 
             turnBanner.SetActive(true);
             bannerTimer = StartCoroutine(HideBannerAfterDelay());
+
         }
 
         private IEnumerator HideBannerAfterDelay()
@@ -71,6 +87,98 @@ namespace SinuousProductions
             bannerText.text = label;
             bannerBackground.color = color;
             sideBackground.color = color;
+        }
+        private bool Ready(BoardSlot slot)
+        {
+            if (!IsPlayerTurn || slot.Owner != SlotOwner.Player || slot.Troop == null
+                || slot.Troop.baseDamage <= 0 || usedAttackers.Contains(slot.Occupant)) return false;
+
+            if (WayfarerAlive()) return true;
+            foreach (BoardSlot target in slots)
+                if (target != null && target.isActiveAndEnabled && slot.CanAttack(target)) return true;
+            return false;
+        }
+
+        private bool ValidTroopTarget(BoardSlot slot)
+        {
+            return attackerSlot != null && slot != null && slot.isActiveAndEnabled
+                && attackerSlot.CanAttack(slot);
+        }
+
+        private bool WayfarerAlive()
+        {
+            return enemyWayfarer != null
+                && enemyWayfarer.isActiveAndEnabled && enemyWayfarer.currentHP > 0;
+        }
+
+        private void LateUpdate()
+        {
+            if (arrow.gameObject.activeSelf && (attacker == null || attackerSlot == null || !attackerSlot.isActiveAndEnabled
+                || attackerSlot.Occupant != attacker || !Ready(attackerSlot))) CancelAim();
+
+            foreach (BoardSlot slot in slots)
+            {
+                if (slot == null || slot.Occupant == null) continue;
+                slot.Occupant.ShowAttackGlow(slot.isActiveAndEnabled
+                    && (Ready(slot) || ValidTroopTarget(slot)));
+            }
+
+            if (enemyWayfarer != null && enemyWayfarer.TryGetComponent(out CardDisplay face))
+                face.ShowAttackGlow(attackerSlot != null && WayfarerAlive());
+        }
+
+        public void BeginAim(BoardSlot source, PointerEventData e)
+        {
+            if (attackerSlot != null || !Ready(source)) return;
+            attackerSlot = source;
+            attacker = source.Occupant;
+            aimPointer = e.pointerId;
+            arrow.gameObject.SetActive(true);
+            arrow.transform.SetAsLastSibling();
+            MoveAim(source, e);
+        }
+
+        public void MoveAim(BoardSlot source, PointerEventData e)
+        {
+            if (source != attackerSlot || e.pointerId != aimPointer) return;
+            RectTransform rect = (RectTransform)source.transform;
+            Vector2 start = RectTransformUtility.WorldToScreenPoint(e.pressEventCamera,
+                rect.TransformPoint(rect.rect.center));
+            arrow.SetEnds(start, e.position);
+        }
+
+        public void ReleaseAim(BoardSlot source, PointerEventData e)
+        {
+            if (source != attackerSlot || e.pointerId != aimPointer) return;
+            GameObject hit = e.pointerCurrentRaycast.gameObject;
+            if (hit != null && Ready(source) && source.Occupant == attacker)
+            {
+                BoardSlot target = hit.GetComponentInParent<BoardSlot>();
+                int damage = source.Troop.baseDamage;
+                if (ValidTroopTarget(target))
+                {
+                    usedAttackers.Add(attacker);
+                    target.TakeTroopDamage(damage);
+                }
+                else if (WayfarerAlive() && hit.GetComponentInParent<WayfarerRuntime>() == enemyWayfarer)
+                {
+                    usedAttackers.Add(attacker);
+                    enemyWayfarer.TakeDamage(damage);
+                }
+            }
+            CancelAim();
+        }
+
+        private void CancelAim()
+        {
+            attackerSlot = null;
+            attacker = null;
+            if (arrow != null) arrow.gameObject.SetActive(false);
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) CancelAim();
         }
     }
 }

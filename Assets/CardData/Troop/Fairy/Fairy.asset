@@ -20,3 +20,4 @@ MonoBehaviour:
   baseCost: 1
   baseDamage: 1
   baseMaxHP: 2
+  attackRange: 2
