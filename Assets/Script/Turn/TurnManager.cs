@@ -94,10 +94,9 @@ namespace SinuousProductions
         }
         private bool Ready(BoardSlot slot)
         {
-            if (!IsPlayerTurn || slot.Owner != SlotOwner.Player || slot.Troop == null
-                || slot.Troop.baseDamage <= 0 || usedAttackers.Contains(slot.Occupant)) return false;
-
-            if (WayfarerAlive()) return true;
+            if (!IsPlayerTurn || slot.Owner != SlotOwner.Player || slot.Troop == null || !slot.Troop.CanDealDamage || usedAttackers.Contains(slot.Occupant))
+                return false;
+            if (CanReachWayfarer(slot)) return true;
             foreach (BoardSlot target in slots)
                 if (target != null && target.isActiveAndEnabled && slot.CanAttack(target)) return true;
             return false;
@@ -109,10 +108,21 @@ namespace SinuousProductions
                 && attackerSlot.CanAttack(slot);
         }
 
-        private bool WayfarerAlive()
+        private bool CanReachWayfarer(BoardSlot source)
         {
-            return enemyWayfarer != null
-                && enemyWayfarer.isActiveAndEnabled && enemyWayfarer.currentHP > 0;
+            if (source == null || source.Troop == null || enemyWayfarer == null
+                || !enemyWayfarer.isActiveAndEnabled || enemyWayfarer.currentHP <= 0)
+                return false;
+
+            int requiredRange = 1;
+            foreach (BoardSlot slot in slots)
+            {
+                if (slot != null && slot.isActiveAndEnabled && slot.Owner == SlotOwner.Opponent
+                    && slot.Troop != null)
+                    requiredRange++;
+            }
+
+            return source.Troop.attackRange >= requiredRange;
         }
 
         private void LateUpdate()
@@ -128,7 +138,7 @@ namespace SinuousProductions
             }
 
             if (enemyWayfarer != null && enemyWayfarer.TryGetComponent(out CardDisplay face))
-                face.ShowAttackGlow(attackerSlot != null && WayfarerAlive());
+                face.ShowAttackGlow(CanReachWayfarer(attackerSlot));
         }
 
         public void BeginAim(BoardSlot source, PointerEventData e)
@@ -161,16 +171,16 @@ namespace SinuousProductions
             if (hit != null && Ready(source) && source.Occupant == attacker)
             {
                 BoardSlot target = hit.GetComponentInParent<BoardSlot>();
-                int damage = source.Troop.baseDamage;
                 if (ValidTroopTarget(target))
                 {
                     usedAttackers.Add(attacker);
-                    target.TakeTroopDamage(damage);
+                    target.TakeTroopDamage(source.Troop.RollDamage());
                 }
-                else if (WayfarerAlive() && hit.GetComponentInParent<WayfarerRuntime>() == enemyWayfarer)
+                else if (hit.GetComponentInParent<WayfarerRuntime>() == enemyWayfarer && CanReachWayfarer(source))
                 {
                     usedAttackers.Add(attacker);
-                    enemyWayfarer.TakeDamage(damage);
+                    // ใน else if ที่ตรวจว่าโดน Wayfarer ศัตรู
+                    enemyWayfarer.TakeDamage(source.Troop.RollDamage());
                     if (enemyWayfarer.currentHP <= 0)
                         FinishGame(true);
                 }

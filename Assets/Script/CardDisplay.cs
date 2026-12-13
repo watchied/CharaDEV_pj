@@ -14,28 +14,28 @@ namespace SinuousProductions
         public TextMeshProUGUI nameText;
         public TextMeshProUGUI descriptionText;
         public Image cardArtworkImage;
-        
+
         [Header("Parent Stat UI")]
         public GameObject hpParent;
         public GameObject damageParent;
         public GameObject sanityParent;
         public GameObject costParent;
         public GameObject shieldParent;
-        
+
         [Header("Stats UI")]
         public TextMeshProUGUI hpText;
         public TextMeshProUGUI damageText;
         public TextMeshProUGUI sanityText;
         public TextMeshProUGUI costText;
         public TextMeshProUGUI shieldText;
-        
+
         [Header("Card Type Frame GameObjects")]
         public GameObject wayfarerFrame;
         public GameObject troopFrame;
         public GameObject toolFrame;
         public GameObject foodFrame;
         public GameObject eventFrame;
-        
+
         [Header("Faction Icon GameObjects")]
         public GameObject humankindIcon;
         public GameObject forestkinIcon;
@@ -85,8 +85,8 @@ namespace SinuousProductions
         public void UpdateCardUI(Card newData)
         {
             cardData = newData;
-            if (cardData == null) return; 
-            
+            if (cardData == null) return;
+
             nameText.text = cardData.cardName;
             descriptionText.text = cardData.description;
             cardArtworkImage.sprite = cardData.cardImage;
@@ -115,12 +115,15 @@ namespace SinuousProductions
 
                 SetStatActive(hpParent, hpText, troop.baseMaxHP);
                 SetStatActive(damageParent, damageText, troop.baseDamage);
+                if (damageText != null) damageText.text = troop.DamageLabel;
+                if (damageText != null && troop.attackMode != TroopAttackMode.Normal)
+                    damageText.text = troop.attackMode.ToString();
                 SetStatActive(costParent, costText, troop.baseCost);
             }
             else if (cardData is ToolCard)
             {
                 ToolCard tool = (ToolCard)cardData;
-                
+
                 if (toolFrame != null) toolFrame.SetActive(true);
                 SetStatActive(hpParent, hpText, tool.requiredToolMaterials);
                 SetStatActive(damageParent, damageText, tool.bonusDamage);
@@ -160,7 +163,7 @@ namespace SinuousProductions
                 case CardFaction.Natural:
                     naturalIcon.SetActive(true); // เปิดไอคอนเผ่า Natural เมื่อเจอเคสนี้
                     break;
-                // ถ้าในอนาคตมีเคส Natural ค่อยมาเติมตรงนี้ครับ
+                    // ถ้าในอนาคตมีเคส Natural ค่อยมาเติมตรงนี้ครับ
             }
         }
 
